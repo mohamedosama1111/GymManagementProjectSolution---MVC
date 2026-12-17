@@ -1,36 +1,54 @@
-namespace GymManagementProject___MVC
+using GymManagementProject___MVC.Contexts;
+using GymManagementProject___MVC.Repositories.Classes;
+using GymManagementProject___MVC.Repositories.Interfaces;
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container.
+builder.Services.AddControllersWithViews();
+
+//register service in DI Container
+builder.Services.AddDbContext<GymDbContext>(options =>
 {
-    public class Program
-    {
-        public static void Main(string[] args)
-        {
-            var builder = WebApplication.CreateBuilder(args);
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+});
 
-            // Add services to the container.
-            builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<IPlanRepository, PlanRepository>();
+builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
 
-            var app = builder.Build();
+/*
+    1] AddSingleton
+    --> Ask CLR to create one instance per application
+    --> All requests share the same instance
 
-            // Configure the HTTP request pipeline.
-            if (!app.Environment.IsDevelopment())
-            {
-                app.UseExceptionHandler("/Home/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-                app.UseHsts();
-            }
+    2] AddScoped
+    --> Ask CLR to create one instance per HTTP request
+    --> Services within the same request share the same instance
 
-            app.UseHttpsRedirection();
-            app.UseRouting();
+    3] AddTransient
+    --> Ask CLR to create new instance every time it is requested
+*/
 
-            app.UseAuthorization();
+var app = builder.Build();
 
-            app.MapStaticAssets();
-            app.MapControllerRoute(
-                name: "default",
-                pattern: "{controller=Home}/{action=Index}/{id?}")
-                .WithStaticAssets();
-
-            app.Run();
-        }
-    }
+// Configure the HTTP request pipeline.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Home/Error");
+    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+    app.UseHsts();
 }
+
+app.UseHttpsRedirection();
+app.UseStaticFiles();
+
+app.UseRouting();
+
+app.UseAuthorization();
+
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
+
+app.Run();
