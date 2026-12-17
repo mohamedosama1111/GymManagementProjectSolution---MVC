@@ -61,7 +61,7 @@ namespace GymManagementProject___MVC.Controllers
         //Plan/Edit/100
         public async Task<IActionResult> Edit(int id, CancellationToken ct)
         {
-            var plan = await _planRepository.GetPlanByIdAsync(id);
+            var plan = await _planRepository.GetPlanByIdAsync(id, ct);
             if (plan is null || !plan.IsActive)
             {
                 TempData["ErrorMessage"] = "This plan can not be edited";
@@ -94,7 +94,7 @@ namespace GymManagementProject___MVC.Controllers
                 return View(updatedPlan);
             }
 
-            var plan = await _planRepository.GetPlanByIdAsync(id);
+            var plan = await _planRepository.GetPlanByIdAsync(id, ct);
             if (plan is null || !plan.IsActive)
             {
                 TempData["ErrorMessage"] = "This plan can not be edited";
