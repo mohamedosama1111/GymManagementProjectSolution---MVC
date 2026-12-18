@@ -21,6 +21,18 @@ namespace GymManagementProject___MVC.Controllers
         }
 
         [HttpGet]
+        public async Task<IActionResult> Details(int id, CancellationToken ct)
+        {
+            var member = await _memberService.GetMemberDetailsAsync(id, ct);
+            if (member is null)
+            {
+                TempData["ErrorMessage"] = "Member not found";
+                return RedirectToAction(nameof(Index));
+            }
+            return View(member);
+        }
+
+        [HttpGet]
         public IActionResult Create()
         {
             return View();
@@ -47,19 +59,6 @@ namespace GymManagementProject___MVC.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Details(int id, CancellationToken ct)
-        {
-            var member = await _memberService.GetMemberDetailsAsync(id, ct);
-            if (member is null)
-            {
-                TempData["ErrorMessage"] = "Member not found";
-                return RedirectToAction(nameof(Index));
-            }
-
-            return View(member);
-        }
-
-        [HttpGet]
         public async Task<IActionResult> Edit(int id, CancellationToken ct)
         {
             var member = await _memberService.GetMemberToUpdateAsync(id, ct);
@@ -68,13 +67,12 @@ namespace GymManagementProject___MVC.Controllers
                 TempData["ErrorMessage"] = "Member not found";
                 return RedirectToAction(nameof(Index));
             }
-
             return View(member);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit([FromRoute] int id, UpdateMemberViewModel model, CancellationToken ct)
+        public async Task<IActionResult> Edit(int id, UpdateMemberViewModel model, CancellationToken ct)
         {
             if (!ModelState.IsValid)
                 return View(model);
@@ -101,14 +99,12 @@ namespace GymManagementProject___MVC.Controllers
                 TempData["ErrorMessage"] = "Member not found";
                 return RedirectToAction(nameof(Index));
             }
-
             return View(member);
         }
 
         [HttpPost]
-        [ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed([FromRoute] int id, CancellationToken ct)
+        public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken ct)
         {
             var result = await _memberService.DeleteMemberAsync(id, ct);
             if (result)
@@ -117,6 +113,16 @@ namespace GymManagementProject___MVC.Controllers
                 TempData["ErrorMessage"] = "Failed to delete member";
 
             return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Picture(int id, CancellationToken ct)
+        {
+            var picture = await _memberService.GetMemberPictureAsync(id, ct);
+            if (picture is null)
+                return NotFound();
+
+            return File(picture.Value.Content, picture.Value.ContentType);
         }
     }
 }

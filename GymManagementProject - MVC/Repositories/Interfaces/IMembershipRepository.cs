@@ -9,6 +9,7 @@ namespace GymManagementProject___MVC.Repositories.Interfaces
         Task<IEnumerable<Membership>> GetCurrentMembershipsAsync(CancellationToken ct = default);
         Task<Membership?> GetCurrentMembershipByMemberIdAsync(int memberId, CancellationToken ct = default);
         Task AddAsync(Membership membership, CancellationToken ct = default);
+        void Delete(Membership membership);
         Task<int> SaveChangesAsync(CancellationToken ct = default);
     }
 }

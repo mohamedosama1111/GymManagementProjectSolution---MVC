@@ -2,7 +2,6 @@
 @{
     ViewData["Title"] = "Add member";
 }
-
 <div class="page-head">
     <div>
         <h1 class="page-title">Add member</h1>
@@ -10,8 +9,19 @@
     </div>
 </div>
 
-<form asp-action="Create" method="post" class="card-r form-card">
+@*
+application/x-www-form-urlencoded
+--> Name=Ahmed&Age=35
+
+text/plain
+--> Send form data as plain text
+
+multipart/form-data
+--> sends form data in separate parts
+*@
+<form asp-action="Create" method="post" class="card-r form-card" enctype="multipart/form-data">
     <div asp-validation-summary="ModelOnly" class="form-alert"></div>
+
     <div class="form-section">
         <h2 class="form-section-title">Personal info</h2>
         <p class="form-section-hint">Email and phone must be unique.</p>
@@ -37,10 +47,16 @@
                 <span asp-validation-for="DateOfBirth" class="field-error"></span>
             </div>
             <div class="field">
-                <label>Gender</label>
-                <div class="segmented">
-                    <label><input type="radio" asp-for="Gender" value="@Gender.Male" /><span><i class="bi bi-gender-male"></i> Male</span></label>
-                    <label><input type="radio" asp-for="Gender" value="@Gender.Female" /><span><i class="bi bi-gender-female"></i> Female</span></label>
+                <label asp-for="Gender"></label>
+                <div class="radio-row">
+                    <label class="radio-card">
+                        <input asp-for="Gender" type="radio" value="1" />
+                        <i class="bi bi-gender-male"></i> Male
+                    </label>
+                    <label class="radio-card">
+                        <input asp-for="Gender" type="radio" value="2" />
+                        <i class="bi bi-gender-female"></i> Female
+                    </label>
                 </div>
                 <span asp-validation-for="Gender" class="field-error"></span>
             </div>
@@ -48,12 +64,26 @@
     </div>
 
     <div class="form-section">
+        <h2 class="form-section-title">Profile photo</h2>
+        <p class="form-section-hint">JPG or PNG, up to 5 MB.</p>
+        <label class="photo-drop">
+            <span class="avatar" id="photo-preview"><i class="bi bi-camera"></i></span>
+            <span>
+                <strong>Choose a photo</strong>
+                <small>Click to browse your files</small>
+            </span>
+            <input asp-for="PhotoFile" type="file" accept=".jpg,.jpeg,.png" data-photo-input="#photo-preview" />
+        </label>
+        <span asp-validation-for="PhotoFile" class="field-error"></span>
+    </div>
+
+    <div class="form-section">
         <h2 class="form-section-title">Address</h2>
         <p class="form-section-hint">Letters, numbers and spaces only.</p>
-        <div class="form-grid three">
+        <div class="form-grid">
             <div class="field">
-                <label asp-for="BuildingNumber"></label>
-                <input asp-for="BuildingNumber" class="input-r" min="1" max="9000" />
+                <label asp-for="BuildingNumber">Building No.</label>
+                <input asp-for="BuildingNumber" type="number" min="1" max="9000" class="input-r" />
                 <span asp-validation-for="BuildingNumber" class="field-error"></span>
             </div>
             <div class="field">

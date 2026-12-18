@@ -36,6 +36,9 @@ namespace GymManagementProject___MVC.Repositories.Classes
         public async Task AddAsync(Membership membership, CancellationToken ct = default)
             => await _dbContext.Memberships.AddAsync(membership, ct);
 
+        public void Delete(Membership membership)
+            => _dbContext.Memberships.Remove(membership);
+
         public async Task<int> SaveChangesAsync(CancellationToken ct = default)
         {
             try

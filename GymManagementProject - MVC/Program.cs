@@ -30,6 +30,11 @@ builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
 builder.Services.AddScoped<ITrainerService, TrainerService>();
 
 builder.Services.AddScoped<IMembershipService, MembershipService>();
+
+builder.Services.AddScoped<ISessionRepository, SessionRepository>();
+builder.Services.AddScoped<ISessionService, SessionService>();
+
+builder.Services.AddScoped<IAttachmentService, AttachmentService>();
 /*
     1] AddSingleton
     --> Ask CLR to create one instance per application

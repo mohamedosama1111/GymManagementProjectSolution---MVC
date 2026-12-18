@@ -1,5 +1,4 @@
 ﻿using GymManagementProject___MVC.Entities;
-using GymManagementProject___MVC.Repositories.Classes;
 using GymManagementProject___MVC.Repositories.Interfaces;
 using GymManagementProject___MVC.Services.Interfaces;
 using GymManagementProject___MVC.ViewModels.Memberships;
@@ -95,12 +94,21 @@ namespace GymManagementProject___MVC.Services.Classes
 
         public async Task<bool> CancelMembershipAsync(int memberId, CancellationToken ct = default)
         {
+            var now = DateTime.Now;
+
             var membership = await _membershipRepository.GetCurrentMembershipByMemberIdAsync(memberId, ct);
             if (membership is null)
                 return false;
 
-            membership.EndDate = DateTime.Now;
-            membership.UpdatedAt = DateTime.Now;
+            if (membership.StartDate > now) //Upcoming
+            {
+                _membershipRepository.Delete(membership);
+            }
+            else //active
+            {
+                membership.EndDate = now;
+                membership.UpdatedAt = now;
+            }
 
             return await _membershipRepository.SaveChangesAsync(ct) > 0;
         }
